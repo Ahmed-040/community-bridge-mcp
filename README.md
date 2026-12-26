@@ -111,7 +111,7 @@ I read the brief on my own first and worked out the main entities and how they r
 
 ## Time, limitations and next steps
 
-**Time spent:** about 45 minutes working with the AI agent on the specification, build and documentation, based on file and commit times. Before that I read the brief and mapped the entities on my own, which took around 30 minutes.
+**Time spent:** about 55 minutes working with the AI agent on the specification, build and documentation, based on file and commit times. Before that I read the brief and mapped the entities on my own, which took around 30 minutes.
 
 **Limitations**
 
