@@ -1,6 +1,6 @@
 # Community Bridge MCP Server: Specification
 
-Version 1.0 (initial, written before any code), 2026-12-26
+Version 1.1, 2026-12-26. Version 1.0 was committed before any code; changes are listed in section 11.
 
 ## 1. Purpose and scope
 
@@ -133,9 +133,11 @@ Write result  { request: Request, already_applied: boolean }
 | `BUSY` | Database lock not available; safe to retry |
 | `INTERNAL` | Unexpected failure; details go to the log only |
 
+An unknown tool name is an MCP protocol error, not a tool result. Filtering a list by an ID that does not exist, or belongs to another nonprofit, returns an empty list.
+
 ## 6. Permissions
 
-1. The launcher sets `CB_STAFF_ID`. If it is missing or unknown, the server prints the reason to stderr and exits with a non-zero code before serving any tool.
+1. The launcher sets `CB_STAFF_ID`. If it is missing or unknown, the server prints the reason to stderr and exits with a non-zero code before serving any tool. It does the same if the database has not been set up.
 2. On every call the server looks up that ID's role and nonprofit in the database.
 3. A single role check runs before any business logic. Reads are open to all three roles.
 4. Every query is filtered by the caller's nonprofit.
@@ -168,7 +170,7 @@ Unless stated, each starts from a fresh reset with a $10,000.00 fund.
 
 ## 8. Implementation methodology
 
-**Stack:** Python 3.11, official `mcp` SDK (exact version pinned in T1), Pydantic, SQLite, pytest. **Layers:** tools (schemas, errors) → service (rules, transactions) → database.
+**Stack:** Python 3.11, official `mcp` SDK 2.4.1, Pydantic, SQLite, pytest. **Layers:** tools (schemas, errors) → service (rules, transactions) → database.
 
 | Task | Depends on | Done when (gate) |
 |---|---|---|
@@ -211,3 +213,5 @@ Only the identity step changes; roles, nonprofit filters and business rules stay
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-12-26 | Initial specification | – |
+| 1.1 | 2026-12-26 | Defined unknown tool names, list filters with unknown IDs, and starting without a database | The build showed that 1.0 did not say what happens |
+| 1.1 | 2026-12-26 | Pinned `mcp` 2.4.1 | Latest release; its low-level API gives direct control of schemas and error results |
