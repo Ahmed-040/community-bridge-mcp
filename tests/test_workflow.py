@@ -29,6 +29,34 @@ def test_ac04_rejection_leaves_balances_unchanged(app):
     assert app.balance() == ("0.00", "0.00", "10000.00")
 
 
+@pytest.mark.parametrize(
+    "arguments", [{}, {"reason": None}, {"reason": ""}, {"reason": " \t\n "}, {"reason": "x" * 501}],
+    ids=["missing", "null", "empty", "whitespace", "too long"],
+)
+def test_ac18_rejection_needs_a_valid_reason(app, arguments):
+    request_id = app.create()
+    error = app.refused(MANAGER, "reject_request", request_id=request_id, **arguments)
+    assert (error.code, error.details["fields"][0]["field"]) == ("INVALID_INPUT", "reason")
+    assert app.status(request_id) == "pending"
+    assert app.balance() == ("0.00", "0.00", "10000.00")
+
+
+@pytest.mark.parametrize("given, stored", [("x", "x"), ("x" * 500, "x" * 500), ("  Not eligible \n", "Not eligible")])
+def test_ac18_reason_limits_apply_after_trimming(app, given, stored):
+    result = app.call(MANAGER, "reject_request", request_id=app.create(), reason=given)
+    assert result["request"]["decision_reason"] == stored
+
+
+def test_ac19_repeated_rejection_keeps_the_original_reason(app):
+    request_id = app.create()
+    first = app.call(MANAGER, "reject_request", request_id=request_id, reason="Not eligible")
+    after_first = app.dump()
+    second = app.call(MANAGER, "reject_request", request_id=request_id, reason="Something else")
+    assert (first["already_applied"], second["already_applied"]) == (False, True)
+    assert second["request"] == first["request"]
+    assert app.dump() == after_first
+
+
 def test_ac05_fund_can_reach_zero_but_not_go_below(app):
     exact, one_cent = app.create("500.00", "bridge-transit"), app.create("0.01", "bridge-transit")
     app.call(MANAGER, "approve_request", request_id=exact)
@@ -50,7 +78,7 @@ def test_request_above_the_balance_can_still_be_submitted(app):
 
 @pytest.mark.parametrize(
     "start, staff, tool",
-    [("pending", MANAGER, "approve_request"), ("approved", FINANCE, "record_payment"), ("pending", MANAGER, "reject_request")],
+    [("pending", MANAGER, "approve_request"), ("approved", FINANCE, "record_payment")],
 )
 def test_ac07_repeating_an_action_changes_nothing(app, start, staff, tool):
     request_id = app.request_in(start)
@@ -97,7 +125,8 @@ def test_ac08_same_details_with_a_new_key_is_a_new_request(app):
 )
 def test_ac09_every_other_transition_is_refused(app, start, staff, tool):
     request_id = app.request_in(start)
-    error = app.refused(staff, tool, request_id=request_id)
+    reason = {"reason": "Test"} if tool == "reject_request" else {}
+    error = app.refused(staff, tool, request_id=request_id, **reason)
     assert (error.code, error.details) == ("INVALID_STATE", {"status": start})
 
 
@@ -110,7 +139,7 @@ def test_ac14_cents_add_up_exactly(app):
 def test_list_requests_filters_pages_and_orders_newest_first(app):
     oldest, middle = app.create(), app.create(fund_id="bridge-transit")
     newest = app.create(participant_id="bridge-p2")
-    app.call(MANAGER, "reject_request", request_id=middle)
+    app.call(MANAGER, "reject_request", request_id=middle, reason="Test")
 
     def ids(**filters):
         result = app.call(FINANCE, "list_requests", **filters)

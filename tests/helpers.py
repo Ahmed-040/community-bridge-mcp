@@ -43,7 +43,7 @@ class App:
         if status == "paid":
             self.call("bridge-finance", "record_payment", request_id=request_id)
         if status == "rejected":
-            self.call("bridge-manager", "reject_request", request_id=request_id)
+            self.call("bridge-manager", "reject_request", request_id=request_id, reason="Not eligible")
         return request_id
 
     def status(self, request_id) -> str:

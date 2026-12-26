@@ -36,6 +36,8 @@ def test_ac17_full_workflow_through_mcp(app):
         Draft202012Validator.check_schema(tool.input_schema)
         Draft202012Validator.check_schema(tool.output_schema)
         assert tool.input_schema["additionalProperties"] is False
+    reject = next(t for t in result["tools"] if t.name == "reject_request")
+    assert reject.input_schema["required"] == ["request_id", "reason"]
     assert result["summary"]["funds"] == [
         {
             "fund_id": "bridge-rent", "name": "Rent Relief Fund",

@@ -64,7 +64,7 @@ Code is in `community_bridge/`, tests in `tests/`.
 |---|---|---|
 | R-01 | `service.create_request` | `test_workflow`: ac01 |
 | R-02 | `service.approve_request` | `test_workflow`: ac02, ac05 |
-| R-03 | `service.reject_request` | `test_workflow`: ac04 |
+| R-03 | `service.reject_request`, `models.RejectRequestInput` | `test_workflow`: ac04, ac18, ac19 |
 | R-04 | `service.record_payment`, `payments` table | `test_workflow`: ac03, ac07; `test_storage`: second payment |
 | R-05 | `service.list_participants`, `list_funds` | `test_workflow`: lookups |
 | R-06 | `service.get_request`, `list_requests` | `test_workflow`: list filters |
@@ -83,7 +83,9 @@ Code is in `community_bridge/`, tests in `tests/`.
 
 2026-12-26, Windows 11, Python 3.11.1, from a clean copy with a fresh environment: **105 passed, 0 failed, 0 skipped**. The test files were run in groups. `demo.py` passed.
 
-Protections were also broken on purpose in scratch copies, to confirm the tests notice:
+After the version 1.2 change (required rejection reason), in the working folder: **113 passed, 0 failed, 0 skipped**, and `demo.py` passed.
+
+Before that change, protections were also broken on purpose in scratch copies, to confirm the tests notice:
 
 | Change | Result |
 |---|---|
@@ -104,6 +106,8 @@ I read the brief on my own first and worked out the main entities and how they r
 3. **Debugging.** *Context:* the first test run had one failure, `TypeError: App.refused() got multiple values for argument 'staff_id'`. *Correction:* the fault was in the AI-written test helper, not the server. Its own parameter clashed with the `staff_id` argument being tested, so the helper was changed. *Evidence:* the test then reached the server and confirmed that it refuses a `staff_id` argument.
 
 **Gaps fixed after the build.** Once the code was written, checking it against the specification showed three cases that version 1.0 did not define: an unknown tool name, filtering a list by an ID that does not exist, and starting without a database. The agent found these. The behavior is now defined in version 1.1 of the specification, with the reason logged in section 11.
+
+**Requirement change.** I then asked for rejection reasons to be mandatory (question Q4), so that managers are accountable and case workers can explain a refusal. The specification was updated first, then the code and tests. *Evidence:* the new tests for missing and blank reasons failed against the old code and pass against the new.
 
 ## Time, limitations and next steps
 

@@ -293,7 +293,7 @@ def reject_request(conn, caller: Caller, args: m.RejectRequestInput):
     row = _get_request_row(conn, caller, args.request_id)
     if not _needs_change(row, "rejected"):
         return _write_result(conn, caller, row["id"], already_applied=True)
-    return _decide(conn, caller, row["id"], "rejected", args.reason or None)
+    return _decide(conn, caller, row["id"], "rejected", args.reason)
 
 
 def _decide(conn, caller: Caller, request_id: str, status: str, reason: str | None):
@@ -342,7 +342,7 @@ OPERATIONS: dict[str, Operation] = {
         m.RequestIdInput, m.WriteResult, approve_request, role="program_manager",
     ),
     "reject_request": Operation(
-        "Reject a pending request. Balances do not change. Cannot be undone. Program managers only.",
+        "Reject a pending request, giving a reason. Balances do not change. Cannot be undone. Program managers only.",
         m.RejectRequestInput, m.WriteResult, reject_request, role="program_manager",
     ),
     "record_payment": Operation(

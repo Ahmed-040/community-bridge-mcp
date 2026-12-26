@@ -50,8 +50,9 @@ def test_all_roles_can_read(app, staff):
     ],
 )
 def test_ac11_other_nonprofits_requests_look_nonexistent(app, staff, tool, start):
-    real = app.refused(staff, tool, request_id=app.request_in(start))
-    made_up = app.refused(staff, tool, request_id="req-does-not-exist")
+    reason = {"reason": "Test"} if tool == "reject_request" else {}
+    real = app.refused(staff, tool, request_id=app.request_in(start), **reason)
+    made_up = app.refused(staff, tool, request_id="req-does-not-exist", **reason)
     assert real.to_dict() == made_up.to_dict() == {"code": "NOT_FOUND", "message": "No such request."}
 
 
